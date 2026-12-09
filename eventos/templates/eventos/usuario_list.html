@@ -1,0 +1,70 @@
+{% extends 'eventos/base.html' %}
+
+{% block title %}Usuarios · Sistema de Gestión de Eventos{% endblock %}
+
+{% block content %}
+<div class="barra">
+    <div>
+        <h1>Usuarios</h1>
+        <p class="subtitulo">Administra a las personas que participan y organizan eventos.</p>
+    </div>
+    <a class="btn" href="{% url 'usuario_create' %}">+ Nuevo usuario</a>
+</div>
+
+<section class="card">
+    <form method="get" class="buscador">
+        <input type="text" name="q" value="{{ busqueda }}" placeholder="Buscar por nombre o correo">
+        <button class="btn btn-claro" type="submit">Buscar</button>
+        {% if busqueda %}
+        <a class="btn btn-claro" href="{% url 'usuario_list' %}">Limpiar</a>
+        {% endif %}
+    </form>
+</section>
+
+<section class="card">
+    {% if usuarios %}
+    <table>
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Correo</th>
+                <th>Teléfono</th>
+                <th>Inscripciones</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for usuario in usuarios %}
+            <tr>
+                <td>{{ usuario.nombre }}</td>
+                <td>{{ usuario.correo }}</td>
+                <td>{{ usuario.telefono|default:"—" }}</td>
+                <td><span class="badge">{{ usuario.total_registros }}</span></td>
+                <td>
+                    <div class="acciones">
+                        <a class="btn btn-claro" href="{% url 'usuario_update' usuario.pk %}">Editar</a>
+                        <a class="btn btn-peligro" href="{% url 'usuario_delete' usuario.pk %}">Eliminar</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if is_paginated %}
+    <div class="paginacion">
+        {% if page_obj.has_previous %}
+        <a class="btn btn-claro" href="?page={{ page_obj.previous_page_number }}{% if busqueda %}&q={{ busqueda|urlencode }}{% endif %}">Anterior</a>
+        {% endif %}
+        <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a class="btn btn-claro" href="?page={{ page_obj.next_page_number }}{% if busqueda %}&q={{ busqueda|urlencode }}{% endif %}">Siguiente</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <p class="vacio">No se encontraron usuarios.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'eventos/base.html' %}
+
+{% block title %}Eliminar usuario · Sistema de Gestión de Eventos{% endblock %}
+
+{% block content %}
+<div class="barra">
+    <div>
+        <h1>Eliminar usuario</h1>
+        <p class="subtitulo">Esta acción también eliminará sus inscripciones y los eventos que organiza.</p>
+    </div>
+    <a class="btn btn-claro" href="{% url 'usuario_list' %}">Volver</a>
+</div>
+
+<section class="card">
+    <p>¿Confirmas que deseas eliminar al usuario <strong>{{ object.nombre }}</strong>?</p>
+    <p class="nota">Correo: {{ object.correo }}</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="acciones">
+            <button class="btn btn-peligro" type="submit">Sí, eliminar</button>
+            <a class="btn btn-claro" href="{% url 'usuario_list' %}">Cancelar</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

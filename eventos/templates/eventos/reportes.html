@@ -1,0 +1,188 @@
+{% extends 'eventos/base.html' %}
+
+{% block title %}Reportes ORM · Sistema de Gestión de Eventos{% endblock %}
+
+{% block content %}
+<h1>Reportes con Django ORM</h1>
+<p class="subtitulo">Consultas avanzadas con filter, exclude, annotate, aggregate, Q objects y F expressions.</p>
+
+<section class="card">
+    <h2>Consulta por evento específico</h2>
+    <form method="get" class="buscador">
+        <select name="evento">
+            <option value="">Selecciona un evento...</option>
+            {% for evento in eventos %}
+            <option value="{{ evento.pk }}" {% if evento_seleccionado and evento_seleccionado.pk == evento.pk %}selected{% endif %}>{{ evento.nombre }}</option>
+            {% endfor %}
+        </select>
+        <button class="btn" type="submit">Consultar</button>
+    </form>
+
+    {% if evento_seleccionado %}
+    <div class="stats" style="margin-top: 18px;">
+        <div class="stat">
+            <div class="valor">{{ evento_seleccionado.total_registros }}</div>
+            <div class="etiqueta">Usuarios registrados en "{{ evento_seleccionado.nombre }}"</div>
+        </div>
+        <div class="stat">
+            <div class="valor">{{ evento_seleccionado.capacidad }}</div>
+            <div class="etiqueta">Capacidad total</div>
+        </div>
+    </div>
+    <p class="nota">
+        Consulta: <code>Evento.objects.annotate(total_registros=Count('registros')).get(pk=evento_id)</code>
+    </p>
+    {% endif %}
+</section>
+
+<div class="grid-2">
+    <section class="card">
+        <h2>Eventos de este mes</h2>
+        <p class="nota">Total: <strong>{{ total_eventos_mes }}</strong> evento(s) en {{ hoy|date:"F Y" }}.</p>
+        {% if eventos_mes %}
+        <table>
+            <thead><tr><th>Evento</th><th>Fecha</th><th>Lugar</th></tr></thead>
+            <tbody>
+                {% for evento in eventos_mes %}
+                <tr>
+                    <td>{{ evento.nombre }}</td>
+                    <td>{{ evento.fecha|date:"d/m/Y" }}</td>
+                    <td>{{ evento.lugar }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="vacio">No hay eventos programados para este mes.</p>
+        {% endif %}
+        <p class="nota" style="margin-top: 12px;">Consulta: <code>Evento.objects.filter(fecha__year=hoy.year, fecha__month=hoy.month)</code></p>
+    </section>
+
+    <section class="card">
+        <h2>Promedio de inscripciones por evento</h2>
+        <div class="stat" style="border-left-color: var(--verde);">
+            <div class="valor">{{ promedio_registros|floatformat:2 }}</div>
+            <div class="etiqueta">Promedio de usuarios por evento</div>
+        </div>
+        <p class="nota" style="margin-top: 14px;">Consulta: <code>Evento.objects.annotate(total=Count('registros')).aggregate(promedio=Avg('total'))</code></p>
+    </section>
+</div>
+
+<section class="card">
+    <h2>Usuarios más activos</h2>
+    {% if usuarios_activos %}
+    <table>
+        <thead><tr><th>Usuario</th><th>Correo</th><th>Inscripciones</th></tr></thead>
+        <tbody>
+            {% for usuario in usuarios_activos|slice:":5" %}
+            <tr>
+                <td>{{ usuario.nombre }}</td>
+                <td>{{ usuario.correo }}</td>
+                <td><span class="badge">{{ usuario.total_registros }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="vacio">No hay usuarios registrados.</p>
+    {% endif %}
+    <p class="nota" style="margin-top: 12px;">Consulta: <code>Usuario.objects.annotate(total_registros=Count('registros')).order_by('-total_registros')</code></p>
+</section>
+
+<div class="grid-2">
+    <section class="card">
+        <h2>Eventos organizados por usuario</h2>
+        {% if eventos_por_usuario %}
+        <table>
+            <thead><tr><th>Usuario</th><th>Eventos organizados</th></tr></thead>
+            <tbody>
+                {% for usuario in eventos_por_usuario %}
+                <tr>
+                    <td>{{ usuario.nombre }}</td>
+                    <td><span class="badge">{{ usuario.total_eventos }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="vacio">No hay eventos organizados.</p>
+        {% endif %}
+        <p class="nota" style="margin-top: 12px;">Consulta: <code>Usuario.objects.annotate(total_eventos=Count('eventos_organizados'))</code></p>
+    </section>
+
+    <section class="card">
+        <h2>Eventos llenos</h2>
+        {% if eventos_llenos %}
+        <table>
+            <thead><tr><th>Evento</th><th>Inscritos</th><th>Capacidad</th></tr></thead>
+            <tbody>
+                {% for evento in eventos_llenos %}
+                <tr>
+                    <td>{{ evento.nombre }}</td>
+                    <td>{{ evento.total_registros }}</td>
+                    <td>{{ evento.capacidad }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="vacio">Ningún evento alcanzó su capacidad máxima.</p>
+        {% endif %}
+        <p class="nota" style="margin-top: 12px;">Consulta: <code>Evento.objects.annotate(total=Count('registros')).filter(total__gte=F('capacidad'))</code></p>
+    </section>
+</div>
+
+<section class="card">
+    <h2>Inscripciones por evento</h2>
+    <table>
+        <thead><tr><th>Evento</th><th>Organizador</th><th>Inscritos</th><th>Capacidad</th><th>Ocupación</th></tr></thead>
+        <tbody>
+            {% for evento in eventos_con_registros %}
+            <tr>
+                <td>{{ evento.nombre }}</td>
+                <td>{{ evento.organizador.nombre }}</td>
+                <td>{{ evento.total_registros }}</td>
+                <td>{{ evento.capacidad }}</td>
+                <td>
+                    {% if evento.total_registros >= evento.capacidad %}
+                    <span class="badge badge-lleno">Lleno</span>
+                    {% else %}
+                    <span class="badge badge-disponible">{{ evento.total_registros }}/{{ evento.capacidad }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<div class="grid-2">
+    <section class="card">
+        <h2>Usuarios sin inscripciones</h2>
+        {% if usuarios_sin_registros %}
+        <ul class="detalle-lista">
+            {% for usuario in usuarios_sin_registros %}
+            <li>{{ usuario.nombre }} — {{ usuario.correo }}</li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="vacio">Todos los usuarios tienen al menos una inscripción.</p>
+        {% endif %}
+        <p class="nota" style="margin-top: 12px;">Consulta: <code>Usuario.objects.filter(registros__isnull=True)</code></p>
+    </section>
+
+    <section class="card">
+        <h2>Eventos relacionados con "taller" (Q objects)</h2>
+        {% if eventos_taller %}
+        <ul class="detalle-lista">
+            {% for evento in eventos_taller %}
+            <li>{{ evento.nombre }} — {{ evento.fecha|date:"d/m/Y" }}</li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="vacio">No se encontraron eventos con la palabra "taller".</p>
+        {% endif %}
+        <p class="nota" style="margin-top: 12px;">Consulta: <code>Evento.objects.filter(Q(nombre__icontains='taller') | Q(descripcion__icontains='taller'))</code></p>
+    </section>
+</div>
+{% endblock %}

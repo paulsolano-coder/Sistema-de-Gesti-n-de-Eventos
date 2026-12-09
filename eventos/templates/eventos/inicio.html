@@ -1,0 +1,131 @@
+{% extends 'eventos/base.html' %}
+
+{% block title %}Inicio · Sistema de Gestión de Eventos{% endblock %}
+
+{% block content %}
+<h1>Panel general</h1>
+<p class="subtitulo">Resumen del sistema y consultas ORM destacadas. Fecha de hoy: {{ hoy|date:"d/m/Y" }}.</p>
+
+<section class="stats">
+    <div class="stat">
+        <div class="valor">{{ total_eventos }}</div>
+        <div class="etiqueta">Eventos registrados</div>
+    </div>
+    <div class="stat">
+        <div class="valor">{{ total_usuarios }}</div>
+        <div class="etiqueta">Usuarios registrados</div>
+    </div>
+    <div class="stat">
+        <div class="valor">{{ total_registros }}</div>
+        <div class="etiqueta">Inscripciones activas</div>
+    </div>
+    <div class="stat">
+        <div class="valor">{{ eventos_mes }}</div>
+        <div class="etiqueta">Eventos este mes</div>
+    </div>
+</section>
+
+<div class="grid-2">
+    <section class="card">
+        <h2>Próximos eventos</h2>
+        {% if proximos_eventos %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Evento</th>
+                    <th>Fecha</th>
+                    <th>Lugar</th>
+                    <th>Inscritos</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for evento in proximos_eventos %}
+                <tr>
+                    <td><a href="{% url 'evento_detail' evento.pk %}">{{ evento.nombre }}</a></td>
+                    <td>{{ evento.fecha|date:"d/m/Y" }} {{ evento.hora|time:"H:i" }}</td>
+                    <td>{{ evento.lugar }}</td>
+                    <td>{{ evento.total_registros }} / {{ evento.capacidad }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="vacio">No hay eventos próximos registrados.</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2>Usuarios más activos</h2>
+        {% if usuarios_activos %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Usuario</th>
+                    <th>Correo</th>
+                    <th>Inscripciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for usuario in usuarios_activos %}
+                <tr>
+                    <td>{{ usuario.nombre }}</td>
+                    <td>{{ usuario.correo }}</td>
+                    <td><span class="badge">{{ usuario.total_registros }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="vacio">Todavía no hay usuarios registrados.</p>
+        {% endif %}
+    </section>
+</div>
+
+<section class="card">
+    <h2>Eventos con mayor cantidad de inscripciones</h2>
+    {% if eventos_populares %}
+    <table>
+        <thead>
+            <tr>
+                <th>Evento</th>
+                <th>Organizador</th>
+                <th>Fecha</th>
+                <th>Inscritos</th>
+                <th>Capacidad</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for evento in eventos_populares %}
+            <tr>
+                <td><a href="{% url 'evento_detail' evento.pk %}">{{ evento.nombre }}</a></td>
+                <td>{{ evento.organizador.nombre }}</td>
+                <td>{{ evento.fecha|date:"d/m/Y" }}</td>
+                <td>{{ evento.total_registros }}</td>
+                <td>{{ evento.capacidad }}</td>
+                <td>
+                    {% if evento.total_registros >= evento.capacidad %}
+                    <span class="badge badge-lleno">Lleno</span>
+                    {% else %}
+                    <span class="badge badge-disponible">Disponible</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="vacio">No hay eventos para mostrar.</p>
+    {% endif %}
+</section>
+
+<section class="card">
+    <h2>Accesos rápidos</h2>
+    <div class="acciones">
+        <a class="btn" href="{% url 'evento_create' %}">Crear evento</a>
+        <a class="btn btn-claro" href="{% url 'usuario_create' %}">Registrar usuario</a>
+        <a class="btn btn-verde" href="{% url 'registro_create' %}">Inscribir en evento</a>
+        <a class="btn btn-claro" href="{% url 'reportes' %}">Ver reportes ORM</a>
+    </div>
+</section>
+{% endblock %}

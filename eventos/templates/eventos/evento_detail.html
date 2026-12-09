@@ -1,0 +1,89 @@
+{% extends 'eventos/base.html' %}
+
+{% block title %}{{ evento.nombre }} · Sistema de Gestión de Eventos{% endblock %}
+
+{% block content %}
+<div class="barra">
+    <div>
+        <h1>{{ evento.nombre }}</h1>
+        <p class="subtitulo">Detalle del evento y sus inscripciones.</p>
+    </div>
+    <div class="acciones">
+        <a class="btn btn-claro" href="{% url 'evento_list' %}">Volver</a>
+        <a class="btn" href="{% url 'evento_update' evento.pk %}">Editar evento</a>
+        <a class="btn btn-verde" href="{% url 'registro_create' %}">Inscribir usuario</a>
+    </div>
+</div>
+
+<div class="grid-2">
+    <section class="card">
+        <h2>Información general</h2>
+        <ul class="detalle-lista">
+            <li><strong>Fecha:</strong> {{ evento.fecha|date:"d/m/Y" }}</li>
+            <li><strong>Hora:</strong> {{ evento.hora|time:"H:i" }}</li>
+            <li><strong>Lugar:</strong> {{ evento.lugar }}</li>
+            <li><strong>Organizador:</strong> {{ evento.organizador.nombre }}</li>
+            <li><strong>Correo del organizador:</strong> {{ evento.organizador.correo }}</li>
+            <li><strong>Capacidad:</strong> {{ evento.capacidad }} personas</li>
+            <li><strong>Inscritos:</strong> {{ evento.total_registros }}</li>
+            <li><strong>Cupos disponibles:</strong> {{ cupos_disponibles }}</li>
+        </ul>
+        <p class="nota">{{ evento.descripcion|linebreaksbr }}</p>
+    </section>
+
+    <section class="card">
+        <h2>Resumen de ocupación</h2>
+        <div class="stats" style="grid-template-columns: 1fr 1fr;">
+            <div class="stat">
+                <div class="valor">{{ evento.total_registros }}</div>
+                <div class="etiqueta">Inscripciones</div>
+            </div>
+            <div class="stat">
+                <div class="valor">{{ cupos_disponibles }}</div>
+                <div class="etiqueta">Cupos libres</div>
+            </div>
+        </div>
+        {% if evento.esta_lleno %}
+        <p><span class="badge badge-lleno">Evento lleno</span></p>
+        {% else %}
+        <p><span class="badge badge-disponible">Aún hay cupos disponibles</span></p>
+        {% endif %}
+        <p class="nota">La capacidad se valida automáticamente en el formulario de inscripción.</p>
+    </section>
+</div>
+
+<section class="card">
+    <h2>Usuarios inscritos ({{ evento.total_registros }})</h2>
+    {% if registros %}
+    <table>
+        <thead>
+            <tr>
+                <th>Usuario</th>
+                <th>Correo</th>
+                <th>Estado</th>
+                <th>Fecha de inscripción</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for registro in registros %}
+            <tr>
+                <td>{{ registro.usuario.nombre }}</td>
+                <td>{{ registro.usuario.correo }}</td>
+                <td><span class="badge badge-{{ registro.estado }}">{{ registro.get_estado_display }}</span></td>
+                <td>{{ registro.fecha_registro|date:"d/m/Y H:i" }}</td>
+                <td>
+                    <div class="acciones">
+                        <a class="btn btn-claro" href="{% url 'registro_update' registro.pk %}">Editar</a>
+                        <a class="btn btn-peligro" href="{% url 'registro_delete' registro.pk %}">Eliminar</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="vacio">Este evento todavía no tiene usuarios inscritos.</p>
+    {% endif %}
+</section>
+{% endblock %}

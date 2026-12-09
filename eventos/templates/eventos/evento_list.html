@@ -1,0 +1,80 @@
+{% extends 'eventos/base.html' %}
+
+{% block title %}Eventos · Sistema de Gestión de Eventos{% endblock %}
+
+{% block content %}
+<div class="barra">
+    <div>
+        <h1>Eventos</h1>
+        <p class="subtitulo">Administra los eventos, su capacidad y sus inscripciones.</p>
+    </div>
+    <a class="btn" href="{% url 'evento_create' %}">+ Nuevo evento</a>
+</div>
+
+<section class="card">
+    <form method="get" class="buscador">
+        <input type="text" name="q" value="{{ busqueda }}" placeholder="Buscar por nombre, lugar u organizador">
+        <button class="btn btn-claro" type="submit">Buscar</button>
+        {% if busqueda %}
+        <a class="btn btn-claro" href="{% url 'evento_list' %}">Limpiar</a>
+        {% endif %}
+    </form>
+</section>
+
+<section class="card">
+    {% if eventos %}
+    <table>
+        <thead>
+            <tr>
+                <th>Evento</th>
+                <th>Fecha</th>
+                <th>Lugar</th>
+                <th>Organizador</th>
+                <th>Inscritos</th>
+                <th>Cupos</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for evento in eventos %}
+            <tr>
+                <td><a href="{% url 'evento_detail' evento.pk %}">{{ evento.nombre }}</a></td>
+                <td>{{ evento.fecha|date:"d/m/Y" }}<br><small>{{ evento.hora|time:"H:i" }}</small></td>
+                <td>{{ evento.lugar }}</td>
+                <td>{{ evento.organizador.nombre }}</td>
+                <td>{{ evento.total_registros }} / {{ evento.capacidad }}</td>
+                <td>
+                    {% if evento.esta_lleno %}
+                    <span class="badge badge-lleno">Lleno</span>
+                    {% else %}
+                    <span class="badge badge-disponible">{{ evento.cupos_disponibles }} disponibles</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="acciones">
+                        <a class="btn btn-claro" href="{% url 'evento_update' evento.pk %}">Editar</a>
+                        <a class="btn btn-peligro" href="{% url 'evento_delete' evento.pk %}">Eliminar</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if is_paginated %}
+    <div class="paginacion">
+        {% if page_obj.has_previous %}
+        <a class="btn btn-claro" href="?page={{ page_obj.previous_page_number }}{% if busqueda %}&q={{ busqueda|urlencode }}{% endif %}">Anterior</a>
+        {% endif %}
+        <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a class="btn btn-claro" href="?page={{ page_obj.next_page_number }}{% if busqueda %}&q={{ busqueda|urlencode }}{% endif %}">Siguiente</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <p class="vacio">No se encontraron eventos. Crea el primero con el botón "Nuevo evento".</p>
+    {% endif %}
+</section>
+{% endblock %}

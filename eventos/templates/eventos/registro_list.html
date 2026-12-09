@@ -1,0 +1,60 @@
+{% extends 'eventos/base.html' %}
+
+{% block title %}Registros · Sistema de Gestión de Eventos{% endblock %}
+
+{% block content %}
+<div class="barra">
+    <div>
+        <h1>Registros de eventos</h1>
+        <p class="subtitulo">Inscripciones de los usuarios en cada evento.</p>
+    </div>
+    <a class="btn" href="{% url 'registro_create' %}">+ Nueva inscripción</a>
+</div>
+
+<section class="card">
+    {% if registros %}
+    <table>
+        <thead>
+            <tr>
+                <th>Usuario</th>
+                <th>Evento</th>
+                <th>Estado</th>
+                <th>Fecha de inscripción</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for registro in registros %}
+            <tr>
+                <td>{{ registro.usuario.nombre }}<br><small>{{ registro.usuario.correo }}</small></td>
+                <td><a href="{% url 'evento_detail' registro.evento.pk %}">{{ registro.evento.nombre }}</a></td>
+                <td><span class="badge badge-{{ registro.estado }}">{{ registro.get_estado_display }}</span></td>
+                <td>{{ registro.fecha_registro|date:"d/m/Y H:i" }}</td>
+                <td>
+                    <div class="acciones">
+                        <a class="btn btn-claro" href="{% url 'registro_update' registro.pk %}">Editar</a>
+                        <a class="btn btn-peligro" href="{% url 'registro_delete' registro.pk %}">Eliminar</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if is_paginated %}
+    <div class="paginacion">
+        {% if page_obj.has_previous %}
+        <a class="btn btn-claro" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+        {% endif %}
+        <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a class="btn btn-claro" href="?page={{ page_obj.next_page_number }}">Siguiente</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <p class="vacio">Todavía no hay inscripciones registradas.</p>
+    {% endif %}
+</section>
+{% endblock %}

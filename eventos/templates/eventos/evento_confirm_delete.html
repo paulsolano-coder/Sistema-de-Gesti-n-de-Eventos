@@ -1,0 +1,25 @@
+{% extends 'eventos/base.html' %}
+
+{% block title %}Eliminar evento · Sistema de Gestión de Eventos{% endblock %}
+
+{% block content %}
+<div class="barra">
+    <div>
+        <h1>Eliminar evento</h1>
+        <p class="subtitulo">Esta acción también eliminará las inscripciones asociadas.</p>
+    </div>
+    <a class="btn btn-claro" href="{% url 'evento_list' %}">Volver</a>
+</div>
+
+<section class="card">
+    <p>¿Confirmas que deseas eliminar el evento <strong>{{ object.nombre }}</strong>?</p>
+    <p class="nota">Evento programado para el {{ object.fecha|date:"d/m/Y" }} en {{ object.lugar }}.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="acciones">
+            <button class="btn btn-peligro" type="submit">Sí, eliminar</button>
+            <a class="btn btn-claro" href="{% url 'evento_list' %}">Cancelar</a>
+        </div>
+    </form>
+</section>
+{% endblock %}
